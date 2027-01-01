@@ -1,8 +1,8 @@
 <div align="center">
 
-# Indore Live Events
+# LIVE · Indore Verified Events
 
-**Your live open-source guide to Tech, AI, Startup, and Campus events in Indore**  
+**Your live open-source guide to verified Tech, AI, Startup, and Campus events in Indore**  
 Built by **[Nerds Room](https://www.nerdsroom.org)** · Inspired by **[Lucknow AI Labs (`lucknow-live-events`)](https://github.com/LucknowAI/lucknow-live-events)** · Zero Database on **GitHub Pages**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](./LICENSE)

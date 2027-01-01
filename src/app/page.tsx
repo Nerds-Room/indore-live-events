@@ -71,11 +71,14 @@ export default function IndoreEventsPage() {
       <header className="mb-8 flex flex-col justify-between gap-4 border-b border-slate-800 pb-6 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-400">
-            <Sparkles className="h-4 w-4" />
-            Nerds Room Indore · Open Source Event Radar
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              LIVE
+            </span>
+            Nerds Room Indore · Verified Event Radar
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            Indore Live Events
+            Live Indore Verified Events
           </h1>
           <p className="mt-1 text-sm text-slate-400">
             Live guide to Tech, AI, Startup &amp; Campus events across Indore — zero spam, 100% community-curated.

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Indore Live Events | Tech, AI, Startup & Campus Event Radar',
+  title: 'LIVE · Indore Verified Events | Tech, AI, Startup & Campus Radar',
   description:
     'Discover upcoming hackathons, AI meetups, startup pitches, and campus workshops across Indore (Vijay Nagar, Bhawarkuan, Super Corridor, IIT Indore).',
 };
