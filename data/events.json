@@ -1,0 +1,50 @@
+[
+  {
+    "id": "nwoc-2027-indore",
+    "title": "Nerds Winter of Code 2027 (NWoC '27) - Indore Builders Sprint",
+    "date": "2027-01-16",
+    "time": "10:00 AM IST",
+    "endDate": "2027-01-30",
+    "category": "Hackathon",
+    "area": "Online / Hybrid",
+    "venue": "Remote across Indore Campuses + Nerds Room Discord",
+    "organizer": "Nerds Room",
+    "isFree": true,
+    "priceLabel": "Free",
+    "description": "15-day open-source contribution sprint for students and builders. Ship real PRs, earn verifiable GitHub badges, and unlock partner startup internships.",
+    "rsvpUrl": "https://github.com/Nerds-Room/nwoc-2027",
+    "tags": ["Open Source", "AI", "Web", "Badges"]
+  },
+  {
+    "id": "indore-ai-buildathon-jan",
+    "title": "Indore AI & Open-Source Buildathon (Community Meetup)",
+    "date": "2027-01-18",
+    "time": "11:00 AM IST",
+    "endDate": "2027-01-18",
+    "category": "AI & ML",
+    "area": "Vijay Nagar",
+    "venue": "Vijay Nagar Tech Hub (Confirm exact venue on RSVP)",
+    "organizer": "Nerds Room Indore",
+    "isFree": true,
+    "priceLabel": "Free",
+    "description": "Hands-on weekend buildathon in Vijay Nagar covering BYOK AI agents, Cognee knowledge graphs, and open-source project shipping.",
+    "rsvpUrl": "https://www.nerdsroom.org",
+    "tags": ["AI Agents", "Python", "Next.js"]
+  },
+  {
+    "id": "indore-campus-oss-workshop",
+    "title": "First Open-Source PR & GitHub Workshop for Indore Students",
+    "date": "2027-01-24",
+    "time": "04:00 PM IST",
+    "endDate": "2027-01-24",
+    "category": "Workshop",
+    "area": "Bhawarkuan",
+    "venue": "Bhawarkuan / Campus Partner Hall, Indore",
+    "organizer": "Nerds Room x Campus Clubs",
+    "isFree": true,
+    "priceLabel": "Free",
+    "description": "Beginner-friendly session on Git, GitHub Pull Requests, and claiming nwoc:L1 issues live.",
+    "rsvpUrl": "https://github.com/Nerds-Room/nwoc-2027",
+    "tags": ["Git", "Beginners", "Students"]
+  }
+]
