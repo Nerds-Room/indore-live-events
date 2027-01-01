@@ -1,16 +1,18 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Calendar,
   ExternalLink,
+  Flame,
   MapPin,
   PlusCircle,
   Search,
   Share2,
-  Sparkles,
   Tag,
+  Trophy,
+  Zap,
 } from 'lucide-react';
 import eventsData from '@/data/events.generated.json';
 
@@ -42,6 +44,13 @@ const AREAS = [
   'Online / Hybrid',
 ];
 
+const PITSTOPS = [
+  { step: '01', label: 'Discover', desc: 'Pick a verified Indore event' },
+  { step: '02', label: 'RSVP (+25 XP)', desc: 'Lock your seat & earn XP' },
+  { step: '03', label: 'Build & Ship', desc: 'Attend, hack & ship code' },
+  { step: '04', label: 'Showcase', desc: 'List on localhost-for-locals' },
+];
+
 export default function IndoreEventsPage() {
   const allEvents = eventsData.events as IndoreEvent[];
   const today = new Date().toISOString().slice(0, 10);
@@ -51,6 +60,33 @@ export default function IndoreEventsPage() {
   const [area, setArea] = useState('All Indore');
   const [freeOnly, setFreeOnly] = useState(false);
   const [showPast, setShowPast] = useState(false);
+
+  const [xp, setXp] = useState(20);
+  const [completedIds, setCompletedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const savedXp = localStorage.getItem('indore_xp');
+      const savedIds = localStorage.getItem('indore_completed');
+      if (savedXp) setXp(Number(savedXp) || 20);
+      if (savedIds) setCompletedIds(JSON.parse(savedIds) as string[]);
+    } catch {}
+  }, []);
+
+  const awardXp = (key: string, amount: number) => {
+    if (completedIds.includes(key)) return;
+    const nextIds = [...completedIds, key];
+    const nextXp = xp + amount;
+    setCompletedIds(nextIds);
+    setXp(nextXp);
+    try {
+      localStorage.setItem('indore_xp', String(nextXp));
+      localStorage.setItem('indore_completed', JSON.stringify(nextIds));
+    } catch {}
+  };
+
+  const level = Math.floor(xp / 100) + 1;
+  const levelProgress = xp % 100;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -66,173 +102,251 @@ export default function IndoreEventsPage() {
     });
   }, [allEvents, query, category, area, freeOnly, showPast, today]);
 
+  const tickerText =
+    'LIVE INDORE ★ HACK ★ BUILD ★ SHIP ★ REPEAT ★ VERIFIED TECH & CAMPUS EVENTS ★ EARN BUILDER XP ★ ';
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <header className="mb-8 flex flex-col justify-between gap-4 border-b border-slate-800 pb-6 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-400">
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              LIVE
-            </span>
-            Nerds Room Indore · Verified Event Radar
-          </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            Live Indore Verified Events
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Live guide to Tech, AI, Startup &amp; Campus events across Indore — zero spam, 100% community-curated.
-          </p>
-        </div>
-        <Link
-          href="/submit"
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-500"
-        >
-          <PlusCircle className="h-4 w-4" />
-          Submit Indore Event
-        </Link>
-      </header>
-
-      {/* Filters */}
-      <div className="mb-6 space-y-3 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-        <div className="grid gap-3 md:grid-cols-12">
-          <div className="relative md:col-span-5">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search events, colleges, organizers, AI, Web..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-sm text-white focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-
-          <div className="md:col-span-3">
-            <select
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
-            >
-              {AREAS.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-300 md:col-span-2">
-            <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} />
-            Free Events Only
-          </label>
-
-          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-300 md:col-span-2">
-            <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} />
-            Include Past
-          </label>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setCategory(cat)}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                category === cat
-                  ? 'bg-blue-600 text-white'
-                  : 'border border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-800'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+    <div className="min-h-screen">
+      {/* Arcade Marquee Ticker */}
+      <div className="overflow-hidden border-b-2 border-lime-400/40 bg-lime-400 py-1.5 text-slate-950">
+        <div className="animate-marquee text-xs font-black tracking-widest uppercase">
+          <span className="px-4">{tickerText.repeat(4)}</span>
+          <span className="px-4">{tickerText.repeat(4)}</span>
         </div>
       </div>
 
-      {/* Event Cards */}
-      {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 py-14 text-center text-sm text-slate-400">
-          No upcoming Indore events match your filter. Know one? Click <strong>Submit Indore Event</strong>!
-        </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((ev) => (
-            <article
-              key={ev.id}
-              className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-5 transition hover:border-slate-700"
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Hero + Gamified Player HUD */}
+        <header className="mb-8 grid gap-6 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-8">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+              LIVE · Nerds Room Indore Arena
+            </div>
+            <h1 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-5xl">
+              Live Indore <span className="text-lime-400">Verified</span> Events
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-slate-300">
+              Where Indore builders ship cool stuff. Discover verified hackathons, AI meetups, startup pitches, and campus workshops across Vijay Nagar, Bhawarkuan, Super Corridor &amp; IIT Indore.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link
+                href="/submit"
+                className="inline-flex items-center gap-2 rounded-xl border-2 border-lime-400 bg-lime-400 px-5 py-2.5 text-sm font-black text-slate-950 shadow-[4px_4px_0px_0px_rgba(255,255,255,0.2)] transition hover:-translate-y-0.5"
+              >
+                <PlusCircle className="h-4 w-4" />
+                Host / Submit Event (+100 XP)
+              </Link>
+              <a
+                href="https://github.com/Nerds-Room/nwoc-2027"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border-2 border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:border-cyan-400"
+              >
+                <Flame className="h-4 w-4 text-amber-400" />
+                Join NWoC &apos;27 Sprint
+              </a>
+            </div>
+          </div>
+
+          {/* Player XP HUD */}
+          <div className="rounded-2xl border-2 border-slate-700 bg-slate-900/90 p-5 shadow-[6px_6px_0px_0px_rgba(56,189,248,0.25)] lg:col-span-4">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
+                <Trophy className="h-4 w-4 text-amber-400" /> Indore Builder Pass
+              </span>
+              <span className="rounded-md bg-purple-500/20 px-2 py-0.5 text-xs font-black text-purple-300">
+                LVL {level}
+              </span>
+            </div>
+            <div className="mt-3 flex items-baseline justify-between">
+              <span className="text-2xl font-black text-white">{xp} XP</span>
+              <span className="text-xs text-slate-400">{100 - levelProgress} XP to next level</span>
+            </div>
+            <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-lime-400 via-cyan-400 to-purple-500 transition-all duration-300"
+                style={{ width: `${levelProgress}%` }}
+              />
+            </div>
+            <p className="mt-3 text-[11px] text-slate-400">
+              Earn <strong className="text-lime-300">+25 XP</strong> on RSVP and{' '}
+              <strong className="text-cyan-300">+15 XP</strong> when sharing Indore events with your squad.
+            </p>
+          </div>
+        </header>
+
+        {/* Pitstops Journey Bar */}
+        <section className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {PITSTOPS.map((p) => (
+            <div
+              key={p.step}
+              className="rounded-xl border-2 border-slate-800 bg-slate-900/70 p-3.5 transition hover:border-purple-500/60"
             >
-              <div>
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="rounded bg-blue-500/15 px-2 py-0.5 text-[11px] font-medium text-blue-300">
-                    {ev.category}
-                  </span>
-                  <span
-                    className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
-                      ev.isFree ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'
-                    }`}
-                  >
-                    {ev.priceLabel}
-                  </span>
-                </div>
-
-                <h2 className="text-base font-semibold text-white">{ev.title}</h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{ev.description}</p>
-
-                <div className="mt-3 space-y-1.5 text-xs text-slate-400">
-                  <div className="flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-blue-400" />
-                    <span>
-                      {ev.date}
-                      {ev.endDate !== ev.date ? ` to ${ev.endDate}` : ''} · {ev.time}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-rose-400" />
-                    <span>
-                      <strong className="text-slate-200">{ev.area}</strong> — {ev.venue}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Tag className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>By {ev.organizer}</span>
-                  </div>
-                </div>
-
-                {ev.tags.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {ev.tags.map((t) => (
-                      <span key={t} className="rounded border border-slate-800 bg-slate-950 px-2 py-0.5 text-[10px] text-slate-400">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                )}
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-black text-purple-400">PITSTOP {p.step}</span>
+                <Zap className="h-3.5 w-3.5 text-lime-400" />
               </div>
-
-              <div className="mt-4 flex items-center gap-2 border-t border-slate-800 pt-3">
-                <a
-                  href={ev.rsvpUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-500"
-                >
-                  RSVP / Details <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href={`https://wa.me/?text=${encodeURIComponent(
-                    `${ev.title} (${ev.date}, ${ev.area}, Indore) - RSVP: ${ev.rsvpUrl}`
-                  )}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-emerald-300 hover:bg-slate-800"
-                  title="Share on WhatsApp"
-                >
-                  <Share2 className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            </article>
+              <div className="mt-1 text-sm font-bold text-white">{p.label}</div>
+              <div className="text-xs text-slate-400">{p.desc}</div>
+            </div>
           ))}
+        </section>
+
+        {/* Arena Filters */}
+        <div className="mb-6 space-y-3 rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-4">
+          <div className="grid gap-3 md:grid-cols-12">
+            <div className="relative md:col-span-5">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search quests, colleges, AI, startups..."
+                className="w-full rounded-xl border-2 border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-sm text-white focus:border-lime-400 focus:outline-none"
+              />
+            </div>
+
+            <div className="md:col-span-3">
+              <select
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
+                className="w-full rounded-xl border-2 border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-lime-400 focus:outline-none"
+              >
+                {AREAS.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border-2 border-slate-700 bg-slate-950 px-3 py-2 text-xs font-bold text-slate-200 md:col-span-2">
+              <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} />
+              Free Only
+            </label>
+
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border-2 border-slate-700 bg-slate-950 px-3 py-2 text-xs font-bold text-slate-200 md:col-span-2">
+              <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} />
+              Include Past
+            </label>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setCategory(cat)}
+                className={`rounded-lg border-2 px-3 py-1 text-xs font-bold transition ${
+                  category === cat
+                    ? 'border-lime-400 bg-lime-400 text-slate-950'
+                    : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
-      )}
+
+        {/* Gamified Event Cards */}
+        {filtered.length === 0 ? (
+          <div className="rounded-2xl border-2 border-dashed border-slate-700 py-14 text-center text-sm text-slate-400">
+            No upcoming Indore events match your filter. Host one and claim <strong className="text-lime-400">+100 XP</strong>!
+          </div>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((ev) => {
+              const rsvpDone = completedIds.includes(`rsvp-${ev.id}`);
+              return (
+                <article
+                  key={ev.id}
+                  className="flex flex-col justify-between rounded-2xl border-2 border-slate-800 bg-slate-900/90 p-5 shadow-[5px_5px_0px_0px_rgba(163,230,53,0.12)] transition hover:-translate-y-0.5 hover:border-lime-400/70"
+                >
+                  <div>
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-md border border-cyan-400/40 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-bold text-cyan-300">
+                        {ev.category}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="rounded-md bg-purple-500/20 px-2 py-0.5 text-[10px] font-black text-purple-300">
+                          +25 XP
+                        </span>
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-[11px] font-black ${
+                            ev.isFree ? 'bg-lime-400/20 text-lime-300' : 'bg-amber-500/20 text-amber-300'
+                          }`}
+                        >
+                          {ev.priceLabel}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h2 className="text-lg font-extrabold leading-snug text-white">{ev.title}</h2>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-300">{ev.description}</p>
+
+                    <div className="mt-4 space-y-1.5 rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs text-slate-300">
+                      <div className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 text-lime-400" />
+                        <span>
+                          {ev.date}
+                          {ev.endDate !== ev.date ? ` to ${ev.endDate}` : ''} · {ev.time}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 text-rose-400" />
+                        <span>
+                          <strong className="text-white">{ev.area}</strong> — {ev.venue}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Tag className="h-3.5 w-3.5 text-cyan-400" />
+                        <span>By {ev.organizer}</span>
+                      </div>
+                    </div>
+
+                    {ev.tags.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {ev.tags.map((t) => (
+                          <span
+                            key={t}
+                            className="rounded-md border border-slate-800 bg-slate-950 px-2 py-0.5 text-[10px] font-semibold text-slate-400"
+                          >
+                            #{t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-5 flex items-center gap-2 border-t border-slate-800 pt-3">
+                    <a
+                      href={ev.rsvpUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => awardXp(`rsvp-${ev.id}`, 25)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-lime-400 px-3 py-2 text-xs font-black text-slate-950 transition hover:bg-lime-300"
+                    >
+                      {rsvpDone ? 'RSVP Claimed ✓' : 'Join Quest / RSVP'} <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(
+                        `${ev.title} (${ev.date}, ${ev.area}, Indore) - RSVP: ${ev.rsvpUrl}`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => awardXp(`share-${ev.id}`, 15)}
+                      className="inline-flex items-center justify-center gap-1 rounded-xl border-2 border-slate-700 bg-slate-950 px-3 py-2 text-xs font-bold text-cyan-300 hover:border-cyan-400"
+                      title="Share on WhatsApp (+15 XP)"
+                    >
+                      <Share2 className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

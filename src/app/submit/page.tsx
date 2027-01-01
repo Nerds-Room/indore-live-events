@@ -65,11 +65,11 @@ export default function SubmitIndoreEventPage() {
         <ArrowLeft className="h-3.5 w-3.5" /> Back to Indore Events
       </Link>
 
-      <header className="mb-6 border-b border-slate-800 pb-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-400">
-          <Sparkles className="h-4 w-4" /> Zero-Backend Submission
+      <header className="mb-6 border-b-2 border-slate-800 pb-4">
+        <div className="inline-flex items-center gap-2 rounded-full border border-lime-400/40 bg-lime-400/10 px-3 py-0.5 text-xs font-black uppercase tracking-wider text-lime-300">
+          <Sparkles className="h-3.5 w-3.5" /> Host Quest (+100 XP) · Zero-Backend
         </div>
-        <h1 className="mt-1 text-2xl font-bold text-white">Submit a Tech / Campus Event in Indore</h1>
+        <h1 className="mt-2 text-2xl font-black text-white sm:text-3xl">Submit a Verified Indore Event</h1>
       </header>
 
       <div className="grid gap-6 md:grid-cols-12">
