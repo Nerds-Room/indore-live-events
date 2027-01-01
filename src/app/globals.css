@@ -3,10 +3,14 @@
 @tailwind utilities;
 
 body {
-  background-color: #060913;
-  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
-  background-size: 24px 24px;
-  color: #f8fafc;
+  background-color: #fffdf7;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(251, 191, 36, 0.16), transparent 32%),
+    radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.14), transparent 34%),
+    radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.12), transparent 36%),
+    radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+  color: #0f172a;
 }
 
 @keyframes marquee {
